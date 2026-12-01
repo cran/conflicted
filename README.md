@@ -7,7 +7,7 @@
 
 [![R-CMD-check](https://github.com/r-lib/conflicted/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/r-lib/conflicted/actions/workflows/R-CMD-check.yaml)
 [![Codecov test
-coverage](https://codecov.io/gh/r-lib/conflicted/branch/main/graph/badge.svg)](https://app.codecov.io/gh/r-lib/conflicted?branch=main)
+coverage](https://codecov.io/gh/r-lib/conflicted/graph/badge.svg)](https://app.codecov.io/gh/r-lib/conflicted)
 <!-- badges: end -->
 
 The goal of conflicted is to provide an alternative conflict resolution
@@ -26,8 +26,8 @@ package.
 ## Installation
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("r-lib/conflicted")
+# install.packages("pak")
+pak::pak("r-lib/conflicted")
 ```
 
 ## Usage
@@ -81,8 +81,7 @@ You can ask conflicted to report any conflicts in the current session:
 
 ``` r
 conflict_scout()
-#> 2 conflicts
-#> • `filter()`: dplyr
+#> 1 conflict
 #> • `lag()`: dplyr and stats
 ```
 
@@ -104,18 +103,20 @@ update the conflicted environment with any new conflicts.
 
 ## Alternative approaches
 
-It is worth comparing conflicted to
-[modules](https://github.com/klmr/modules) and
-[import](https://github.com/rticulate/import). Both packages provide
+It is worth comparing conflicted to [box](https://github.com/klmr/box)
+and [import](https://github.com/rticulate/import). Both packages provide
 strict alternatives to `library()`, giving much finer control over what
 functions are added to the search path.
 
 ``` r
-# modules expects you to namespace all package functions
-dplyr <- modules::import_package('dplyr')
+# box expects you to either namespace all package functions or to load them explicitly
+box::use(dplyr)
 dplyr$filter(mtcars, cyl == 8)
+# or:
+box::use(dplyr[select, arrange, dplyr_filter = filter])
+dplyr_filter(mtcars, cyl == 8)
 
-# import expects you to explicit load functions
+# import expects you to explicitly load functions
 import::from(dplyr, select, arrange, dplyr_filter = filter)
 dplyr_filter(mtcars, cyl == 8)
 ```

@@ -11,13 +11,13 @@ R's default conflict management system gives the most recently loaded package pr
 \section{Resolving conflicts}{
 
 
-To permanently resolve a conflict within a session, use assignment:
+To permanently resolve a conflict within a session, use \code{\link[=conflict_prefer]{conflict_prefer()}}:
 
 \preformatted{
 library(conflicted)
 library(dplyr)
 
-filter <- dplyr::filter
+conflict_prefer("filter", "dplyr")
 }
 }
 
@@ -31,11 +31,16 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Hadley Wickham \email{hadley@rstudio.com}
+\strong{Maintainer}: Hadley Wickham \email{hadley@posit.co}
+
+Authors:
+\itemize{
+  \item Hadley Wickham \email{hadley@posit.co}
+}
 
 Other contributors:
 \itemize{
-  \item RStudio [copyright holder, funder]
+  \item Posit Software, PBC [copyright holder, funder]
 }
 
 }

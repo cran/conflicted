@@ -3,13 +3,16 @@
 #' `conflict_scout()` is the workhorse behind the conflicted package. You can
 #' call it directly yourself if you want to see all conflicts before hitting
 #' them in practice.
+#'
+#' For a reexported function, this function will report the package where the
+#' function is defined. If this package is not attached, it will report
+#' the first such package on the search path or in the `pkgs` argument.
 #
 #' @param pkgs Set of packages for which to report conflicts. If `NULL`,
 #'   the default, will report conflicts for all loaded packages
 #' @return A named list of character vectors. The names are functions and
-#'   the values are the packages where they appear. If there is only a single
-#'   package listed, it means that an automated disambiguation has selected
-#'   that function.
+#'   the values are the packages where they appear. Disambiguated functions
+#'   are removed from that list.
 #'
 #'   A user friendly print method displays the result as bulleted list.
 #' @export
@@ -21,11 +24,11 @@ conflict_scout <- function(pkgs = NULL) {
   names(objs) <- pkgs
 
   index <- invert(objs)
-  potential <- Filter(function(x) length(x) > 1, index)
+  potential <- index[lengths(index) > 1]
 
   # Only consider it a conflict if the objects are actually different
   unique <- Map(unique_obj, names(potential), potential)
-  conflicts <- Filter(function(x) length(x) > 1, unique)
+  conflicts <- unique[lengths(unique) > 1]
 
   # superset principle: ignore single conflict with base packages
   # unless attr(f, "conflicted_superset") is FALSE
@@ -45,7 +48,8 @@ conflict_scout <- function(pkgs = NULL) {
     conflicts[[fun]] <- prefs_resolve(fun, conflicts[[fun]])
   }
 
-  conflicts <- compact(conflicts)
+  # remove all non-conflicts from the list
+  conflicts <- conflicts[lengths(conflicts) > 1]
 
   new_conflict_report(conflicts)
 }
@@ -123,8 +127,8 @@ is_superset <- function(fun, pkg, base) {
     return(FALSE)
 
   pkg_obj <- getExportedValue(pkg, fun)
-  # If it's a standardGeneric, assume the author know's what they're doing
-  if (methods::is(pkg_obj, "standardGeneric")) {
+  # If it's a genericFunction, assume the author know's what they're doing
+  if (methods::is(pkg_obj, "genericFunction")) {
     return(TRUE)
   }
 

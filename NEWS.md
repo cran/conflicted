@@ -1,3 +1,11 @@
+# conflicted 1.2.1
+
+* Compatiblity fix for upcoming R-devel release.
+* `conflict_scout()` refers to the package where the function was defined,
+  for reexported functions (#93).
+* `conflict_scout()` no longer returns functions whose conflicts have been
+  resolved manually or automatically (#95).
+
 # conflicted 1.2.0
 
 * New `conflicts_prefer()` to easily declare multiple preferences at once:
