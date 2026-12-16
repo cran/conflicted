@@ -26,6 +26,8 @@
 #'   dplyr::lag,
 #' )
 conflicts_prefer <- function(..., .quiet = FALSE) {
+  check_bool(.quiet)
+
   calls <- exprs(...)
   # accept pkg::fun() or pkg::fun
   calls <- lapply(calls, standardise_call)
@@ -37,9 +39,12 @@ conflicts_prefer <- function(..., .quiet = FALSE) {
     )
   }
 
-  pkgs <- vapply(calls, function(x) as.character(x[[2]]), character(1))
-  funs <- vapply(calls, function(x) as.character(x[[3]]), character(1))
+  pkgs <- vapply(calls, \(x) as.character(x[[2]]), character(1))
+  funs <- vapply(calls, \(x) as.character(x[[3]]), character(1))
 
+  for (i in seq_along(calls)) {
+    check_exported(funs[[i]], pkgs[[i]])
+  }
   for (i in seq_along(calls)) {
     conflict_preference_register(funs[[i]], pkgs[[i]], quiet = .quiet)
   }

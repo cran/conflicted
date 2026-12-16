@@ -21,7 +21,7 @@
     Code
       conflicts_prefer(rlang::set_names())
     Message
-      [conflicted] Will prefer rlang::set_names over any other package.
+      [conflicted] Will prefer rlang::set_names over any other package (once attached).
     Code
       conflict_scout(c("rlang", "prefs"))
     Message
@@ -34,4 +34,15 @@
     Message
       1 conflict
       * `%>%()`: testthat and pipe
+
+# subset conflict reports preserve the total
+
+    Code
+      print(subset)
+    Message
+      3 conflicts
+      * `a()`: pkgc and pkgb
+      * `b()`: pkgb and pkga
+    Output
+      ...
 

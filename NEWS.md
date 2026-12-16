@@ -1,6 +1,22 @@
+# conflicted 1.3.0
+
+## New features
+
+* conflicted now works in `.Rprofile`. Preferences declared there take effect after R attaches its default packages (#91).
+* `?` and `help()` now open the help page for the function that conflicted would select, honoring any preference you've declared, instead of listing all matching packages (#19).
+
+## Bug fixes and minor improvements
+
+* conflicted now requires R >= 4.1.0.
+* Detaching a package now removes its conflicts even if you attached it before loading conflicted (#123).
+* `conflict_prefer()` and related functions now identify invalid arguments and report the expected type (#103).
+* `conflict_prefer()` and `conflicts_prefer()` now throw an error if the preferred package is installed but doesn't export the function. If the package isn't attached, the message explains that the preference won't take effect until you attach it (#92).
+* `conflict_prefer()` and `conflicts_prefer()` once again ensure that the preferred function wins regardless of the order in which you attach packages (@M-Colley, #129).
+* `library()` and `require()` now silence redundant masking messages from packages attached via `Depends` by default (#113).
+
 # conflicted 1.2.1
 
-* Compatiblity fix for upcoming R-devel release.
+* Compatibility fix for upcoming R-devel release.
 * `conflict_scout()` refers to the package where the function was defined,
   for reexported functions (#93).
 * `conflict_scout()` no longer returns functions whose conflicts have been
@@ -22,7 +38,7 @@
 
 # conflicted 1.1.0
 
-* New `conflicted_prefer_all()` and `conflicted_prefer_matching()` to
+* New `conflict_prefer_all()` and `conflict_prefer_matching()` to
   prefer functions en masse (#51).
 
 * Improvements to conflict detection and resolution:

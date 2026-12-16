@@ -1,5 +1,13 @@
+# From purrr:::defer()
+defer <- function(expr, env = caller_env(), after = FALSE) {
+  thunk <- as.call(list(function() expr))
+  do.call(on.exit, list(thunk, TRUE, after), envir = env)
+}
+
 invert <- function(x) {
-  if (length(x) == 0) return()
+  if (length(x) == 0) {
+    return()
+  }
   stacked <- utils::stack(x)
   tapply(as.character(stacked$ind), stacked$values, list)
 }
@@ -11,19 +19,6 @@ pkg_devtools <- function(name) {
   }
 
   !is.null(ns$.__DEVTOOLS__)
-}
-
-on_detach <- function(pkg, fun) {
-  force(fun)
-
-  done <- FALSE
-  call_once <- function(...) {
-    if (done) return()
-    done <<- TRUE
-    fun()
-  }
-
-  setHook(packageEvent(pkg, "detach"), call_once)
 }
 
 map2 <- function(.x, .y, .f, ...) {
@@ -42,6 +37,9 @@ imap_chr <- function(.x, .f, ...) {
 
   set_names(out, names(.x))
 }
+
+# Placeholder binding so testthat can mock the base function
+getExportedValue <- NULL
 
 unique_obj <- function(name, pkgs) {
   objs <- lapply(pkgs, getExportedValue, name)
@@ -68,9 +66,8 @@ canonical_objs <- function(objs, name) {
         canonical_obj <- getExportedValue(canonical_pkg, name)
         set_names(list(canonical_obj), canonical_pkg)
       },
-      error = function(e) NULL
+      error = \(e) NULL
     )
-
 
     # Error getting name or exported value?
     if (is.null(canonical_obj)) {
@@ -121,11 +118,6 @@ backtick <- function(x) {
   ifelse(x == make.names(x), x, paste0("`", x, "`"))
 }
 
-
-compact <- function(x) {
-  empty <- vapply(x, is_empty, logical(1))
-  x[!empty]
-}
 
 cat_line <- function(...) {
   cat(paste0(..., "\n", collapse = ""))

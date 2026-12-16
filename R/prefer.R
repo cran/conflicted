@@ -36,15 +36,34 @@
 #' conflict_prefer_all("tidylog", "dtplyr")
 #' }
 conflict_prefer <- function(name, winner, losers = NULL, quiet = FALSE) {
+  check_string(name, allow_empty = FALSE)
+  check_string(winner, allow_empty = FALSE)
+  check_character(losers, allow_null = TRUE)
+  check_bool(quiet)
+  check_exported(name, winner)
+
   conflict_preference_register(name, winner, losers = losers, quiet = quiet)
   conflicts_register_if_needed(winner)
 }
 
-conflict_preference_register <- function(name, winner, losers = NULL, quiet = FALSE) {
-  stopifnot(is.character(name), length(name) == 1)
-  stopifnot(is.character(winner), length(winner) == 1)
-  stopifnot(is.null(losers) || is.character(losers))
+check_exported <- function(name, winner, call = caller_env()) {
+  if (!is_installed(winner)) {
+    return(invisible(NULL))
+  }
+  if (!name %in% getNamespaceExports(winner)) {
+    cli::cli_abort(
+      "{.pkg {winner}} doesn't export {.fn {name}}.",
+      call = call
+    )
+  }
+}
 
+conflict_preference_register <- function(
+  name,
+  winner,
+  losers = NULL,
+  quiet = FALSE
+) {
   if (env_has(prefs, name)) {
     if (!quiet) {
       cli::cli_inform(
@@ -56,15 +75,13 @@ conflict_preference_register <- function(name, winner, losers = NULL, quiet = FA
   if (!quiet) {
     full <- style_object(winner, name, winner = TRUE)
     if (is.null(losers)) {
-      cli::cli_inform(
-        "{label_conflicted()} Will prefer {full} over any other package."
-      )
+      msg <- "{label_conflicted()} Will prefer {full} over any other package"
     } else {
       alt <- style_object(losers, name)
-      cli::cli_inform(
-        "{label_conflicted()} Will prefer {full} over {alt}."
-      )
+      msg <- "{label_conflicted()} Will prefer {full} over {alt}"
     }
+    msg <- paste0(msg, if (pkg_attached(winner)) "." else " (once attached).")
+    cli::cli_inform(msg)
   }
 
   env_bind(prefs, !!name := c(winner, losers))
@@ -77,7 +94,17 @@ conflict_preference_register <- function(name, winner, losers = NULL, quiet = FA
 #' @param pattern Regular expression used to select objects from the `winner`
 #'   package.
 #' @rdname conflict_prefer
-conflict_prefer_matching <- function(pattern, winner, losers = NULL, quiet = FALSE) {
+conflict_prefer_matching <- function(
+  pattern,
+  winner,
+  losers = NULL,
+  quiet = FALSE
+) {
+  check_string(pattern)
+  check_string(winner, allow_empty = FALSE)
+  check_character(losers, allow_null = TRUE)
+  check_bool(quiet)
+
   names <- grep(pattern, sort(pkg_ls(winner)), value = TRUE)
   names <- losers_intersect(names, losers)
 
@@ -91,6 +118,10 @@ conflict_prefer_matching <- function(pattern, winner, losers = NULL, quiet = FAL
 #' @export
 #' @rdname conflict_prefer
 conflict_prefer_all <- function(winner, losers = NULL, quiet = FALSE) {
+  check_string(winner, allow_empty = FALSE)
+  check_character(losers, allow_null = TRUE)
+  check_bool(quiet)
+
   names <- sort(pkg_ls(winner))
   names <- losers_intersect(names, losers)
 
